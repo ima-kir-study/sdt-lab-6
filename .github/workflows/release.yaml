@@ -48,7 +48,7 @@ jobs:
     needs: release
     runs-on: ubuntu-latest
     permissions:
-      packages: write
+      contents: write
     if: needs.release.result == 'success'
     steps:
       - uses: actions/checkout@v7
