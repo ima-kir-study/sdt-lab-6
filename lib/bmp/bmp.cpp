@@ -1,4 +1,4 @@
-#include "BMPFile.h"
+#include "bmp.h"
 #include <fstream>
 #include <iostream>
 #include <cmath>
