@@ -119,3 +119,24 @@ bool ImageBMP::write(const std::string& filename) {
 
     return file.good();
 }
+
+
+int32_t ImageBMP::getHeight() {
+    return height_;
+}
+
+int32_t ImageBMP::getWidth() {
+    return width_;
+}
+
+uint16_t ImageBMP::getBitCount() {
+    return bit_count_;
+}
+
+Pixel ImageBMP::getPixel(int32_t x, int32_t y) {
+    return pixels_[y * width_ + x];
+}
+
+void ImageBMP::setPixel(int32_t x, int32_t y, const Pixel& color) {
+    pixels_[y * width_ + x] = color;
+}

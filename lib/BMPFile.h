@@ -45,6 +45,14 @@ public:
     bool read(const std::string& filename);
 
     bool write(const std::string& filename);
+
+    int32_t getHeight();
+    int32_t getWidth();
+    uint16_t getBitCount();
+
+    Pixel getPixel(int32_t x, int32_t y);
+    void setPixel(int32_t x, int32_t y, const Pixel& color);
+    
 private:
     int32_t width_ = 0;
     int32_t height_ = 0;
