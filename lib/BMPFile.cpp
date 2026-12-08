@@ -14,7 +14,7 @@ ImageBMP::ImageBMP(int32_t width, int32_t height) {
 bool ImageBMP::read(const std::string& filename) {
     std::ifstream file(filename, std::ios::binary);
     if (!file.is_open()) {
-        std::cerr << "Can't open file " << filename <<  std::endl;
+        std::cerr << "Can't open file: " << filename <<  std::endl;
         return false;
     }
 
@@ -25,15 +25,15 @@ bool ImageBMP::read(const std::string& filename) {
     file.read((char*)(&info_header), sizeof(BITMAPINFOHEADER));
 
     if (!file) {
-        std::cerr << "File is corrupted " << filename << std::endl;
+        std::cerr << "File is corrupted: " << filename << std::endl;
         return false;
     }
     if (file_header.bfType != 0x4D42) {
-        std::cerr << "File isn't BMP" << filename << std::endl;
+        std::cerr << "File isn't BMP: " << filename << std::endl;
         return false;
     }
     if (info_header.biBitCount != 24 || info_header.biCompression != 0) {
-        std::cerr << "File is compressed or not 24 bits " << filename << std::endl;
+        std::cerr << "File is compressed or not 24 bits: " << filename << std::endl;
         return false;
     }
 
@@ -68,4 +68,54 @@ bool ImageBMP::read(const std::string& filename) {
     }
 
     return true;
+}
+
+
+bool ImageBMP::write(const std::string& filename) {
+    if (width_ <= 0 || height_ <= 0 || pixels_.empty()) {
+        std::cerr << "BMPFile is empty" << std::endl;
+        return false;
+    }
+
+    std::ofstream file(filename, std::ios::binary);
+    if (!file.is_open()) {
+        std::cerr << "Can't create file for save: " << filename << std::endl;
+        return false;
+    }
+
+    int padding = (4 - (width_ * 3) % 4) % 4;
+    uint32_t rows = (width_ * 3 + padding);
+    uint32_t image_size = rows * height_;
+
+    BITMAPFILEHEADER file_header;
+    BITMAPINFOHEADER info_header;
+
+    file_header.bfOffBits = sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER);
+    file_header.bfSize = file_header.bfOffBits + image_size;
+
+    info_header.biSize = sizeof(BITMAPINFOHEADER);
+    info_header.biWidth = width_;
+    info_header.biHeight = height_;
+    info_header.biPlanes = 1;
+    info_header.biBitCount = 24;
+    info_header.biCompression = 0;
+    info_header.biSizeImage = image_size;
+
+    file.write((char*)(&file_header), sizeof(BITMAPFILEHEADER));
+    file.write((char*)(&info_header), sizeof(BITMAPINFOHEADER));
+
+    uint8_t pad[3] = {0, 0, 0};
+
+    for (int32_t row_ind = height_ - 1; row_ind >= 0; -- row_ind) {
+        for (int32_t col_ind = 0; col_ind < width_; ++ col_ind) {
+            Pixel pixel = pixels_[row_ind * width_ + col_ind];
+            file.write((char*)(&pixel), sizeof(Pixel));
+        }
+
+        if (padding > 0) {
+            file.write((char*)(pad), padding);
+        }
+    }
+
+    return file.good();
 }
