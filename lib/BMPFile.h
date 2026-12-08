@@ -15,14 +15,14 @@ struct BITMAPFILEHEADER {
 
 struct BITMAPINFOHEADER {
     uint32_t biSize = 40;
-    uint32_t biWidth = 0;
-    uint32_t biHeight = 0;
+    int32_t biWidth = 0;
+    int32_t biHeight = 0;
     uint16_t biPlanes = 1;
     uint16_t biBitCount = 24;
     uint32_t biCompression = 0;
     uint32_t biSizeImage = 0;
-    uint32_t biXPelsPerMeter = 3780;
-    uint32_t biYPelsPerMeter = 3780;
+    int32_t biXPelsPerMeter = 3780;
+    int32_t biYPelsPerMeter = 3780;
     uint32_t biClrUsed = 0;
     uint32_t biClrImportant = 0;
 };
@@ -38,6 +38,13 @@ struct Pixel {
 
 
 class ImageBMP {
+public:
+    ImageBMP() = default;
+    ImageBMP(int32_t width, int32_t height);
+
+    bool read(const std::string& filename);
+
+    bool write(const std::string& filename);
 private:
     int32_t width_ = 0;
     int32_t height_ = 0;
