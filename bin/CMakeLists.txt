@@ -1,4 +1,7 @@
-add_executable(${PROJECT_NAME} main.cpp)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+add_executable(
+    app
+    main.cpp
+)
 
-target_include_directories(${PROJECT_NAME} PUBLIC ${PROJECT_SOURCE_DIR})
-
+# target_link_libraries(app PUBLIC cli)
