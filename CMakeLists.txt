@@ -1,8 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(
-    labwork6
-    VERSION 1.0
+    app
     DESCRIPTION "Software Development Tools Lab 6"
     LANGUAGES CXX
 )
