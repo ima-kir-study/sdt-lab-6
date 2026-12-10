@@ -12,11 +12,13 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(
   ${PROJECT_NAME}_tests
+  cli_tests.cpp
 )
 
 target_link_libraries(
   ${PROJECT_NAME}_tests PRIVATE
   GTest::gtest_main
+  cli
 )
 
 target_compile_features(${PROJECT_NAME}_tests PRIVATE cxx_std_23)
