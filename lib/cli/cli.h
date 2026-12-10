@@ -15,5 +15,5 @@ struct Config {
 
 class Cli {
    public:
-    static std::expected<Config, CliErr> ParseArgs(int argc, char** argv);
+    std::expected<Config, CliErr> ParseArgs(int argc, char** argv);
 };

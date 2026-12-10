@@ -1,9 +1,7 @@
 #include "bmp.h"
 
-#include <cmath>
 #include <expected>
 #include <fstream>
-#include <iostream>
 #include <string>
 
 ImageBMP::ImageBMP(int32_t width, int32_t height) {
@@ -133,13 +131,13 @@ std::expected<void, BMPErr> ImageBMP::write(const std::string& filename) {
     return {};
 }
 
-int32_t ImageBMP::getHeight() { return height_; }
+int32_t ImageBMP::getHeight() const { return height_; }
 
-int32_t ImageBMP::getWidth() { return width_; }
+int32_t ImageBMP::getWidth() const { return width_; }
 
-uint16_t ImageBMP::getBitCount() { return bit_count_; }
+uint16_t ImageBMP::getBitCount() const { return bit_count_; }
 
-Pixel ImageBMP::getPixel(int32_t x, int32_t y) {
+Pixel ImageBMP::getPixel(int32_t x, int32_t y) const {
     return pixels_[y * width_ + x];
 }
 
