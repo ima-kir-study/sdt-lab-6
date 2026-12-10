@@ -60,7 +60,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.release.outputs.version }}
-          files: build/bin/labwork6
+          files: build/bin/app
           overwrite_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

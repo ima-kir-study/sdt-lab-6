@@ -1,9 +1,12 @@
 #pragma once
 #include <cstdint>
+#include <expected>
 #include <string>
 #include <vector>
 
-#pragma pack(push, 1)
+struct BMPErr {
+    std::string Msg;
+};
 
 // BMP file header (14 bytes)
 struct BITMAPFILEHEADER {
@@ -29,8 +32,6 @@ struct BITMAPINFOHEADER {
     uint32_t biClrImportant = 0;
 };
 
-#pragma pack(pop)
-
 // Single pixel colors in right order
 struct Pixel {
     uint8_t blue = 0;
@@ -38,17 +39,18 @@ struct Pixel {
     uint8_t red = 0;
 };
 
-
 class ImageBMP {
-public:
+   public:
     ImageBMP() = default;
     ImageBMP(int32_t width, int32_t height);
 
+    static const constexpr double kWatermarkAlpha = 0.3;
+
     // Loads a 24-bit BMP image from disk
-    bool read(const std::string& filename);
+    std::expected<void, BMPErr> read(const std::string& filename);
 
     // Saves the image to disk as a 24-bit BMP file
-    bool write(const std::string& filename);
+    std::expected<void, BMPErr> write(const std::string& filename);
 
     // Getters for image dimensions and bit depth
     int32_t getHeight();
@@ -59,14 +61,9 @@ public:
     Pixel getPixel(int32_t x, int32_t y);
     void setPixel(int32_t x, int32_t y, const Pixel& color);
 
-    // watermark
-
-    bool applyWatermark(ImageBMP& watermark);
-    
-private:
+   private:
     int32_t width_ = 0;
     int32_t height_ = 0;
     uint16_t bit_count_ = 24;
     std::vector<Pixel> pixels_;
-    static constexpr double kWatermarkAlpha = 0.3;
 };
