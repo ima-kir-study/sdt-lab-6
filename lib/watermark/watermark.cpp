@@ -1,16 +1,19 @@
 #include "watermark.h"
 
 #include <cmath>
+#include <expected>
 
 #include "bmp/bmp.h"
 
-bool Watermark::applyWatermark(ImageBMP& watermark) {
+std::expected<void, WatermarkErr> Watermark::applyWatermark(
+    ImageBMP& watermark) {
     int32_t watermark_width = watermark.getWidth();
     int32_t watermark_height = watermark.getHeight();
 
     if (watermark_width > watermark.getWidth() ||
         watermark_height > watermark.getHeight()) {
-        return false;
+        return std::unexpected(
+            WatermarkErr{"watermark is bigger than an image"});
     }
 
     int32_t start_x = watermark.getWidth() - watermark_width;
@@ -39,5 +42,5 @@ bool Watermark::applyWatermark(ImageBMP& watermark) {
         }
     }
 
-    return true;
+    return {};
 }

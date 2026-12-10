@@ -1,7 +1,10 @@
 #include "bmp.h"
+
+#include <cmath>
+#include <expected>
 #include <fstream>
 #include <iostream>
-#include <cmath>
+#include <string>
 
 ImageBMP::ImageBMP(int32_t width, int32_t height) {
     width_ = width;
@@ -10,13 +13,11 @@ ImageBMP::ImageBMP(int32_t width, int32_t height) {
     pixels_.resize(width_ * height_);
 }
 
-
-bool ImageBMP::read(const std::string& filename) {
+std::expected<void, BMPErr> ImageBMP::read(const std::string& filename) {
     // Open file in binary mode for exact byte-level reading
     std::ifstream file(filename, std::ios::binary);
     if (!file.is_open()) {
-        std::cerr << "Can't open file: " << filename <<  std::endl;
-        return false;
+        return std::unexpected(BMPErr("can't open file: " + filename));
     }
 
     BITMAPFILEHEADER file_header;
@@ -28,16 +29,14 @@ bool ImageBMP::read(const std::string& filename) {
 
     // Validate file integrity, "BM" signature, and uncompressed 24-bit format
     if (!file) {
-        std::cerr << "File is corrupted: " << filename << std::endl;
-        return false;
+        return std::unexpected(BMPErr{"file is corrupted: " + filename});
     }
     if (file_header.bfType != 0x4D42) {
-        std::cerr << "File isn't BMP: " << filename << std::endl;
-        return false;
+        return std::unexpected(BMPErr{"file isn't BMP: " + filename});
     }
     if (info_header.biBitCount != 24 || info_header.biCompression != 0) {
-        std::cerr << "File is compressed or not 24 bits: " << filename << std::endl;
-        return false;
+        return std::unexpected(
+            BMPErr{"file is compressed or not 24 bits: " + filename});
     }
 
     width_ = info_header.biWidth;
@@ -56,14 +55,15 @@ bool ImageBMP::read(const std::string& filename) {
         bottom_up = true;
     }
 
-    for (int32_t i = 0; i < height_; ++ i) {
-        // Flip row index when reading bottom-up images so pixels_ is stored top-down
+    for (int32_t i = 0; i < height_; ++i) {
+        // Flip row index when reading bottom-up images so pixels_ is stored
+        // top-down
         int32_t row_ind = i;
         if (bottom_up) {
             row_ind = height_ - 1 - i;
         }
 
-        for (int32_t ind = 0; ind < width_; ++ ind) {
+        for (int32_t ind = 0; ind < width_; ++ind) {
             Pixel pixel;
             file.read((char*)(&pixel), sizeof(Pixel));
             pixels_[row_ind * width_ + ind] = pixel;
@@ -75,20 +75,18 @@ bool ImageBMP::read(const std::string& filename) {
         }
     }
 
-    return true;
+    return {};
 }
 
-
-bool ImageBMP::write(const std::string& filename) {
+std::expected<void, BMPErr> ImageBMP::write(const std::string& filename) {
     if (width_ <= 0 || height_ <= 0 || pixels_.empty()) {
-        std::cerr << "BMPFile is empty" << std::endl;
-        return false;
+        return std::unexpected(BMPErr{"BMPFile is empty"});
     }
 
     std::ofstream file(filename, std::ios::binary);
     if (!file.is_open()) {
-        std::cerr << "Can't create file for save: " << filename << std::endl;
-        return false;
+        return std::unexpected(
+            BMPErr{"can't create file for save: " + filename});
     }
 
     int padding = (4 - (width_ * 3) % 4) % 4;
@@ -116,8 +114,8 @@ bool ImageBMP::write(const std::string& filename) {
     uint8_t pad[3] = {0, 0, 0};
 
     // Write rows in reverse order (bottom-up)
-    for (int32_t row_ind = height_ - 1; row_ind >= 0; -- row_ind) {
-        for (int32_t col_ind = 0; col_ind < width_; ++ col_ind) {
+    for (int32_t row_ind = height_ - 1; row_ind >= 0; --row_ind) {
+        for (int32_t col_ind = 0; col_ind < width_; ++col_ind) {
             Pixel pixel = pixels_[row_ind * width_ + col_ind];
             file.write((char*)(&pixel), sizeof(Pixel));
         }
@@ -128,21 +126,18 @@ bool ImageBMP::write(const std::string& filename) {
         }
     }
 
-    return file.good();
+    if (!file.good()) {
+        return std::unexpected(BMPErr{"file is not good"});
+    }
+
+    return {};
 }
 
+int32_t ImageBMP::getHeight() { return height_; }
 
-int32_t ImageBMP::getHeight() {
-    return height_;
-}
+int32_t ImageBMP::getWidth() { return width_; }
 
-int32_t ImageBMP::getWidth() {
-    return width_;
-}
-
-uint16_t ImageBMP::getBitCount() {
-    return bit_count_;
-}
+uint16_t ImageBMP::getBitCount() { return bit_count_; }
 
 Pixel ImageBMP::getPixel(int32_t x, int32_t y) {
     return pixels_[y * width_ + x];

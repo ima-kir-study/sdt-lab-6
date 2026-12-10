@@ -1,7 +1,12 @@
 #pragma once
 #include <cstdint>
+#include <expected>
 #include <string>
 #include <vector>
+
+struct BMPErr {
+    std::string Msg;
+};
 
 // BMP file header (14 bytes)
 struct BITMAPFILEHEADER {
@@ -42,10 +47,10 @@ class ImageBMP {
     static const constexpr double kWatermarkAlpha = 0.3;
 
     // Loads a 24-bit BMP image from disk
-    bool read(const std::string& filename);
+    std::expected<void, BMPErr> read(const std::string& filename);
 
     // Saves the image to disk as a 24-bit BMP file
-    bool write(const std::string& filename);
+    std::expected<void, BMPErr> write(const std::string& filename);
 
     // Getters for image dimensions and bit depth
     int32_t getHeight();
@@ -55,9 +60,6 @@ class ImageBMP {
     // Pixel access in top-down coordinates: (0, 0) is the top-left corner
     Pixel getPixel(int32_t x, int32_t y);
     void setPixel(int32_t x, int32_t y, const Pixel& color);
-
-    // Watermark
-    bool applyWatermark(ImageBMP& watermark);
 
    private:
     int32_t width_ = 0;
