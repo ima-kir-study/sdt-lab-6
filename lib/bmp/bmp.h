@@ -52,10 +52,15 @@ public:
 
     Pixel getPixel(int32_t x, int32_t y);
     void setPixel(int32_t x, int32_t y, const Pixel& color);
+
+    // watermark
+
+    bool applyWatermark(ImageBMP& watermark);
     
 private:
     int32_t width_ = 0;
     int32_t height_ = 0;
     uint16_t bit_count_ = 24;
     std::vector<Pixel> pixels_;
+    static constexpr double kWatermarkAlpha = 0.3;
 };
