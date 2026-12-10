@@ -1,9 +1,7 @@
 #include "bmp.h"
 
-#include <cmath>
 #include <expected>
 #include <fstream>
-#include <iostream>
 #include <string>
 
 ImageBMP::ImageBMP(int32_t width, int32_t height) {
