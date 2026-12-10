@@ -3,8 +3,6 @@
 #include <string>
 #include <vector>
 
-#pragma pack(push, 1)
-
 // BMP file header (14 bytes)
 struct BITMAPFILEHEADER {
     uint16_t bfType = 0x4D42;
@@ -29,8 +27,6 @@ struct BITMAPINFOHEADER {
     uint32_t biClrImportant = 0;
 };
 
-#pragma pack(pop)
-
 // Single pixel colors in right order
 struct Pixel {
     uint8_t blue = 0;
@@ -38,9 +34,8 @@ struct Pixel {
     uint8_t red = 0;
 };
 
-
 class ImageBMP {
-public:
+   public:
     ImageBMP() = default;
     ImageBMP(int32_t width, int32_t height);
 
@@ -59,11 +54,10 @@ public:
     Pixel getPixel(int32_t x, int32_t y);
     void setPixel(int32_t x, int32_t y, const Pixel& color);
 
-    // watermark
-
+    // Watermark
     bool applyWatermark(ImageBMP& watermark);
-    
-private:
+
+   private:
     int32_t width_ = 0;
     int32_t height_ = 0;
     uint16_t bit_count_ = 24;
