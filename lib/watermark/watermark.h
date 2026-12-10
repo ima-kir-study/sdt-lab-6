@@ -10,5 +10,6 @@ struct WatermarkErr {
 
 class Watermark {
    public:
-    std::expected<void, WatermarkErr> applyWatermark(ImageBMP& watermark);
+    std::expected<void, WatermarkErr> applyWatermark(ImageBMP& in,
+                                                     ImageBMP& watermark);
 };
