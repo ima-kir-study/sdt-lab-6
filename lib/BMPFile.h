@@ -5,6 +5,7 @@
 
 #pragma pack(push, 1)
 
+// BMP file header (14 bytes)
 struct BITMAPFILEHEADER {
     uint16_t bfType = 0x4D42;
     uint32_t bfSize = 0;
@@ -13,6 +14,7 @@ struct BITMAPFILEHEADER {
     uint32_t bfOffBits = 54;
 };
 
+// BMP file info header (40 bytes)
 struct BITMAPINFOHEADER {
     uint32_t biSize = 40;
     int32_t biWidth = 0;
@@ -29,7 +31,7 @@ struct BITMAPINFOHEADER {
 
 #pragma pack(pop)
 
-
+// Single pixel colors in right order
 struct Pixel {
     uint8_t blue = 0;
     uint8_t green = 0;
@@ -42,14 +44,18 @@ public:
     ImageBMP() = default;
     ImageBMP(int32_t width, int32_t height);
 
+    // Loads a 24-bit BMP image from disk
     bool read(const std::string& filename);
 
+    // Saves the image to disk as a 24-bit BMP file
     bool write(const std::string& filename);
 
+    // Getters for image dimensions and bit depth
     int32_t getHeight();
     int32_t getWidth();
     uint16_t getBitCount();
 
+    // Pixel access in top-down coordinates: (0, 0) is the top-left corner
     Pixel getPixel(int32_t x, int32_t y);
     void setPixel(int32_t x, int32_t y, const Pixel& color);
     

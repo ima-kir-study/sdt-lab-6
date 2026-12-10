@@ -12,6 +12,7 @@ ImageBMP::ImageBMP(int32_t width, int32_t height) {
 
 
 bool ImageBMP::read(const std::string& filename) {
+    // Open file in binary mode for exact byte-level reading
     std::ifstream file(filename, std::ios::binary);
     if (!file.is_open()) {
         std::cerr << "Can't open file: " << filename <<  std::endl;
@@ -21,9 +22,11 @@ bool ImageBMP::read(const std::string& filename) {
     BITMAPFILEHEADER file_header;
     BITMAPINFOHEADER info_header;
 
+    // Read file and info headers
     file.read((char*)(&file_header), sizeof(BITMAPFILEHEADER));
     file.read((char*)(&info_header), sizeof(BITMAPINFOHEADER));
 
+    // Validate file integrity, "BM" signature, and uncompressed 24-bit format
     if (!file) {
         std::cerr << "File is corrupted: " << filename << std::endl;
         return false;
@@ -44,13 +47,17 @@ bool ImageBMP::read(const std::string& filename) {
 
     file.seekg(file_header.bfOffBits);
 
+    // Each row in a 24-bit BMP is padded with zeros to a multiple of 4 bytes
     int padding = (4 - (width_ * 3) % 4) % 4;
+
+    // Positive biHeight indicates standard bottom-up row storage
     bool bottom_up = false;
     if (info_header.biHeight > 0) {
         bottom_up = true;
     }
 
     for (int32_t i = 0; i < height_; ++ i) {
+        // Flip row index when reading bottom-up images so pixels_ is stored top-down
         int32_t row_ind = i;
         if (bottom_up) {
             row_ind = height_ - 1 - i;
@@ -62,6 +69,7 @@ bool ImageBMP::read(const std::string& filename) {
             pixels_[row_ind * width_ + ind] = pixel;
         }
 
+        // Skip row padding bytes at the end of each scanline
         if (padding > 0) {
             file.ignore(padding);
         }
@@ -93,6 +101,7 @@ bool ImageBMP::write(const std::string& filename) {
     file_header.bfOffBits = sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER);
     file_header.bfSize = file_header.bfOffBits + image_size;
 
+    // Set actual file size and pixel data offset
     info_header.biSize = sizeof(BITMAPINFOHEADER);
     info_header.biWidth = width_;
     info_header.biHeight = height_;
@@ -106,12 +115,14 @@ bool ImageBMP::write(const std::string& filename) {
 
     uint8_t pad[3] = {0, 0, 0};
 
+    // Write rows in reverse order (bottom-up)
     for (int32_t row_ind = height_ - 1; row_ind >= 0; -- row_ind) {
         for (int32_t col_ind = 0; col_ind < width_; ++ col_ind) {
             Pixel pixel = pixels_[row_ind * width_ + col_ind];
             file.write((char*)(&pixel), sizeof(Pixel));
         }
 
+        // Write zero padding bytes to align the row to a 4-byte boundary
         if (padding > 0) {
             file.write((char*)(pad), padding);
         }
