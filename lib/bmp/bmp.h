@@ -39,6 +39,8 @@ class ImageBMP {
     ImageBMP() = default;
     ImageBMP(int32_t width, int32_t height);
 
+    static const constexpr double kWatermarkAlpha = 0.3;
+
     // Loads a 24-bit BMP image from disk
     bool read(const std::string& filename);
 
@@ -62,5 +64,4 @@ class ImageBMP {
     int32_t height_ = 0;
     uint16_t bit_count_ = 24;
     std::vector<Pixel> pixels_;
-    static constexpr double kWatermarkAlpha = 0.3;
 };
