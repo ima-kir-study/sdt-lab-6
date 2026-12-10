@@ -8,6 +8,8 @@ struct BMPErr {
     std::string Msg;
 };
 
+#pragma pack(push, 1)
+
 // BMP file header (14 bytes)
 struct BITMAPFILEHEADER {
     uint16_t bfType = 0x4D42;
@@ -31,6 +33,8 @@ struct BITMAPINFOHEADER {
     uint32_t biClrUsed = 0;
     uint32_t biClrImportant = 0;
 };
+
+#pragma pack(pop)
 
 // Single pixel colors in right order
 struct Pixel {
