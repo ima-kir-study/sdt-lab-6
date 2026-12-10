@@ -57,12 +57,12 @@ class ImageBMP {
     std::expected<void, BMPErr> write(const std::string& filename);
 
     // Getters for image dimensions and bit depth
-    int32_t getHeight();
-    int32_t getWidth();
-    uint16_t getBitCount();
+    int32_t getHeight() const;
+    int32_t getWidth() const;
+    uint16_t getBitCount() const;
 
     // Pixel access in top-down coordinates: (0, 0) is the top-left corner
-    Pixel getPixel(int32_t x, int32_t y);
+    Pixel getPixel(int32_t x, int32_t y) const;
     void setPixel(int32_t x, int32_t y, const Pixel& color);
 
    private:
