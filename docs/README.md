@@ -1,13 +1,15 @@
 # CLI
 
 ## Структуры
-```
+Ошибка в ходе работы библиотеки:
+
+```cpp
 struct CliErr {
     std::string Msg;
 };
 ```
 
-```
+```cpp
 struct Config {
     std::filesystem::path PathToIn;
     std::filesystem::path PathToWatermark;
@@ -19,25 +21,26 @@ struct Config {
 `std::expected<Config, CliErr> ParseArgs(int argc, char** argv);`
 
 ### Параметры
-- `int argc` --- количество CLI-аргументов
-- `char** argv` --- массив CLI-аргументов
+- `int argc` — количество CLI-аргументов
+- `char** argv` — массив CLI-аргументов
 
 ### Результат
-- `std::expected<Config, CliErr>` --- экземпляр структуры `Config`
+- `std::expected<Config, CliErr>` — экземпляр структуры `Config`
 
 # BMP
 
 ## Константы
-- `static const constexpr double kWatermarkAlpha = 0.3;` --- прозрачность водяного знака
+- `static const constexpr double kWatermarkAlpha = 0.3;` — прозрачность водяного знака
 
 ## Структуры
-```
+Ошибка в ходе работы библиотеки:
+```cpp
 struct BMPErr {
     std::string Msg;
 };
 ```
 
-```
+```cpp
 struct BITMAPFILEHEADER {
     uint16_t bfType = 0x4D42;
     uint32_t bfSize = 0;
@@ -47,7 +50,7 @@ struct BITMAPFILEHEADER {
 };
 ```
 
-```
+```cpp
 struct BITMAPINFOHEADER {
     uint32_t biSize = 40;
     int32_t biWidth = 0;
@@ -63,7 +66,7 @@ struct BITMAPINFOHEADER {
 };
 ```
 
-```
+```cpp
 struct Pixel {
     uint8_t blue = 0;
     uint8_t green = 0;
@@ -80,13 +83,13 @@ struct Pixel {
 
 ### Параметры
 
-- `int32_t width` --- ширина изображения
-- `int32_t height` --- высота изображения
+- `int32_t width` — ширина изображения
+- `int32_t height` — высота изображения
 
 
 `std::expected<void, BMPErr> read(const std::string& filename);`
 ### Параметры
-- `const std::string& filename` --- имя входного изображения
+- `const std::string& filename` — имя входного изображения
 
 ### Результат
 Читает файл и сохраняет в экземпляр класса.
@@ -94,7 +97,7 @@ struct Pixel {
 
 `std::expected<void, BMPErr> write(const std::string& filename);`
 ### Параметры
-- `const std::string& filename` --- имя выходного изображения
+- `const std::string& filename` — имя выходного изображения
 
 ### Результат
 
@@ -117,8 +120,8 @@ struct Pixel {
 
 ### Параметры
 
-- `int32_t x` --- координата `x`
-- `int32_t y` --- координата `y`
+- `int32_t x` — координата `x`
+- `int32_t y` — координата `y`
 
 ### Результат
 
@@ -127,21 +130,30 @@ struct Pixel {
 `void setPixel(int32_t x, int32_t y, const Pixel& color);`
 
 ### Параметры
-- `int32_t x` --- координата `x`
-- `int32_t y` --- координата `y`
-- `const Pixel& color` --- цвет
+- `int32_t x` — координата `x`
+- `int32_t y` — координата `y`
+- `const Pixel& color` — цвет
 
 ### Результат
 Устанавливает цвет указанного пикселя.
 
 # Watermark
+## Структуры
 
+Ошибка в ходе работы библиотеки:
+```cpp
+struct WatermarkErr {
+    std::string Msg;
+};
+```
+
+## Функции
 - `std::expected<void, WatermarkErr> applyWatermark(ImageBMP& in, ImageBMP& watermark);`
 
-## Параметры
-- `ImageBMP& in` --- входной файл
-- `ImageBMP& watermark` --- файл водяного знака
+### Параметры
+- `ImageBMP& in` — входной файл
+- `ImageBMP& watermark` — файл водяного знака
 
-## Результат
+### Результат
 Устанавливает водяной знак в объекте входного файла.
 
