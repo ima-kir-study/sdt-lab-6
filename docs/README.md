@@ -128,7 +128,9 @@ struct Pixel {
 ---
 
 
+
 - `int32_t getWidth() const;`
+
 Возвращает ширину изображения.
 
 
